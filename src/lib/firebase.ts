@@ -1,8 +1,7 @@
 import { getApps, initializeApp } from 'firebase/app';
-import { signInAnonymously } from 'firebase/auth';
+import { getAuth, signInAnonymously } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
 
-import { getReaderAuth } from './firebase-auth';
 import { readDeviceId, readFirebaseConfig } from './firebase-config';
 
 let authentication: Promise<void> | undefined;
@@ -20,7 +19,7 @@ export function getFirebaseClient() {
   });
   const deviceId = readDeviceId(process.env.EXPO_PUBLIC_TELEMETRY_DEVICE_ID);
   const app = getApps().find(candidate => candidate.name === 'thalos-mobile') ?? initializeApp(config, 'thalos-mobile');
-  return { auth: getReaderAuth(app), database: getDatabase(app), deviceId };
+  return { auth: getAuth(app), database: getDatabase(app), deviceId };
 }
 
 export async function authenticateReader() {

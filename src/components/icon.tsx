@@ -1,4 +1,3 @@
-import { Platform } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName = 'arrow' | 'back' | 'radar' | 'home' | 'chip' | 'cloud' | 'target' | 'signal' | 'thermometer' | 'ruler' | 'shield' | 'clock';
@@ -8,7 +7,7 @@ export function Icon({ name, size = 22, color = '#111111' }: {
 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color}
-      strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" accessible={Platform.OS === 'web' ? undefined : false} aria-hidden={true}>
+      strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden={true}>
       {name === 'arrow' && <Path d="M4 12h16m-6-6 6 6-6 6" />}
       {name === 'back' && <Path d="M20 12H4m6-6-6 6 6 6" />}
       {name === 'home' && <><Path d="m3 10 9-7 9 7v10H3Z" /><Path d="M9 20v-7h6v7" /></>}

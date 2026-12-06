@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { font } from '@/constants/design';
@@ -19,7 +19,7 @@ export function ThermalField({ reading, current, label, issue, now }: {
     <View style={styles.body}>
       <View style={styles.matrix} accessible accessibilityRole="image"
         accessibilityLabel={reading ? 'Mapa de 64 temperaturas. Los colores corresponden a la escala inferior, de frío a caliente.' : 'Matriz térmica sin lecturas disponibles.'}>
-        <Svg width="100%" height="100%" viewBox="0 0 8 8" accessible={Platform.OS === 'web' ? undefined : false} aria-hidden={true}>
+        <Svg width="100%" height="100%" viewBox="0 0 8 8" aria-hidden={true}>
           {Array.from({ length: 64 }, (_, index) => {
             const row = Math.floor(index / 8);
             const col = index % 8;
@@ -31,7 +31,7 @@ export function ThermalField({ reading, current, label, issue, now }: {
         {!reading && <View style={styles.emptyOverlay}><Text style={styles.emptyText}>Esperando matriz</Text></View>}
       </View>
       <View style={styles.legend} accessible accessibilityLabel={`Escala de frío a caliente${range ? `, de ${range.min.toFixed(1)} a ${range.max.toFixed(1)} grados Celsius` : ', sin mediciones'}`}>
-        <Svg width="100%" height={8} viewBox="0 0 100 8" preserveAspectRatio="none" accessible={Platform.OS === 'web' ? undefined : false} aria-hidden={true}>
+        <Svg width="100%" height={8} viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden={true}>
           <Defs><LinearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
             {thermalPalette.map((color, index) => <Stop key={color} offset={`${index / (thermalPalette.length - 1) * 100}%`} stopColor={color} />)}
           </LinearGradient></Defs>

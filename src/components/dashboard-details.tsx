@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { font, palette } from '@/constants/design';
 import { targetColors } from '@/constants/radar';
-import type { useTelemetry } from '@/hooks/use-telemetry';
 import { ageLabel, formatTime, type RadarReading, type RadarTarget, type TelemetryEvent } from '@/lib/telemetry';
 import { radarSourceLabel, UART_RADAR_TARGETS } from '@/lib/uart-sensors';
 
@@ -96,29 +94,6 @@ export function ActivityLog({ events }: { events: TelemetryEvent[] }) {
   </View>;
 }
 
-export function TechnicalDetails({ telemetry, selected }: { telemetry: ReturnType<typeof useTelemetry>; selected: RadarTarget | null }) {
-  const [expanded, setExpanded] = useState(false);
-  const { status, uart, pcbHeartbeatAt } = telemetry;
-  const fields = [
-    ['Dispositivo', telemetry.deviceId], ['Sensor', 'LD1 + LD2 · fusión de la PCB'],
-    ['Último reporte ESP32', formatTime(status.lastSeenAt)],
-    ['Señal WiFi', status.wifiRssiDbm === null ? 'Sin dato' : `${status.wifiRssiDbm} dBm`],
-    ['Firmware ESP32', status.firmware ?? 'Sin dato'],
-    [`Resolución T${selected?.slot ?? '—'}`, selected?.resolutionMm == null ? 'No incluida en UART' : `${selected.resolutionMm} mm`],
-    ['Último latido PCB', formatTime(pcbHeartbeatAt)],
-    ['Bytes recibidos', uart.status ? String(uart.status.receivedBytes) : 'Sin reporte'],
-    ['Bytes enviados', uart.status ? String(uart.status.publishedBytes) : 'Sin reporte'],
-    ['Bytes descartados', uart.status ? String(uart.status.droppedBytes) : 'Sin reporte'],
-    ['Errores UART', uart.status ? String(uart.status.uartErrors) : 'Sin reporte'],
-  ];
-  return <View style={styles.card}>
-    {expanded && <>
-      <View style={styles.measures}>{fields.map(([label, value]) => <View key={label} style={styles.measure}><Text style={styles.muted}>{label}</Text><Text style={styles.technicalValue}>{value}</Text></View>)}</View>
-      <Text style={styles.eventDetail}>PCB → ESP32-C6: 115200 baudios. T1–T6 son ranuras de cada lectura; la velocidad conserva el signo de la PCB.</Text>
-    </>}
-  </View>;
-}
-
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderColor: palette.line, borderRadius: 18, padding: 18, gap: 14 },
   title: { fontFamily: font.medium, fontSize: 17, color: palette.ink, letterSpacing: -0.4 },
@@ -153,7 +128,4 @@ const styles = StyleSheet.create({
   eventBody: { flex: 1, gap: 5 },
   eventTitle: { fontFamily: font.medium, fontSize: 12, color: palette.ink },
   eventDetail: { fontFamily: font.regular, fontSize: 10, lineHeight: 17, color: palette.muted },
-  technicalToggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 34, gap: 12 },
-  toggle: { fontFamily: font.regular, fontSize: 24, color: palette.muted },
-  technicalValue: { fontFamily: font.medium, fontSize: 12, lineHeight: 18, color: palette.ink },
 });

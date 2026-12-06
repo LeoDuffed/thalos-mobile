@@ -1,6 +1,6 @@
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
-// No depende de atob/btoa ni de Buffer: funciona tambien en el runtime nativo.
+// Decodifica los bloques UART sin depender de atob/btoa ni de Buffer.
 export function decodeBase64(text: string): Uint8Array {
   if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(text))
     throw new Error('Base64 invalido');

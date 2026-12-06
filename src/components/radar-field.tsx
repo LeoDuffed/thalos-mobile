@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { font } from '@/constants/design';
@@ -28,7 +28,7 @@ export function RadarField({ compact = false, targets = [], current = false, has
         <View style={styles.titleRow}><View style={styles.indicator} /><Text style={styles.eyebrow}>{compact ? 'RADAR' : 'CAMPO DE DETECCIÓN'}</Text></View>
       </View>
       <View style={[styles.drawing, compact && styles.compactDrawing]} accessible accessibilityLabel={compact ? "Campo de referencia del radar, sin mediciones." : `Radar en vista espejo. ${stateLabel}. ${visible.length} objetivos en escala y ${outside} fuera de escala.`}>
-        <Svg width="100%" height="100%" viewBox="0 0 360 280" accessible={Platform.OS === 'web' ? undefined : false} aria-hidden={true}>
+        <Svg width="100%" height="100%" viewBox="0 0 360 280" aria-hidden={true}>
           <Defs><ClipPath id={clip}><Path d={`M ${cx} ${cy} L ${cx - radius * Math.sin(Math.PI / 3)} ${cy - radius / 2} ${arc(radius).replace(/^M [^A]+/, '')} Z`} /></ClipPath></Defs>
           <G clipPath={`url(#${clip})`}>
             <Rect width={360} height={280} fill="#1C1C1C" />
@@ -77,7 +77,6 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   indicator: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#888888' },
   eyebrow: { fontFamily: font.medium, fontSize: 8, letterSpacing: 1.3, color: '#D5D5D5' },
-  reference: { fontFamily: font.medium, fontSize: 8, letterSpacing: 1, color: '#888888' },
   drawing: { width: '100%', aspectRatio: 360 / 280, paddingHorizontal: 12 },
   compactDrawing: { aspectRatio: 360 / 210 },
   caption: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', padding: 16, borderTopWidth: 1, borderColor: '#2D2D2D' },

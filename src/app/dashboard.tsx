@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ActivityLog, SelectedTarget, TargetReadings, TechnicalDetails } from '@/components/dashboard-details';
+import { ActivityLog, SelectedTarget, TargetReadings } from '@/components/dashboard-details';
 import { Icon, type IconName } from '@/components/icon';
 import { RadarField } from '@/components/radar-field';
 import { Screen } from '@/components/screen';
@@ -30,8 +30,6 @@ export default function DashboardScreen() {
   const stop = getRobotStopSummary(vlDistances, latestReading, status, now, online);
   const thermalState = getThermalReadingState(thermalReading, status.lastSeenAt, now, online);
   const thermalCurrent = thermalState.current && !thermalIssue;
-  const currentView = view === 'radar' ? current : thermalCurrent;
-  const badge = error ? 'ERROR DE CONEXIÓN' : !loaded ? 'CONECTANDO' : !connected ? 'SIN CONEXIÓN' : currentView ? 'EN VIVO' : 'SIN LECTURA ACTUAL';
   const thermalLabel = error ? 'Sin conexión' : !loaded ? 'Conectando' : thermalCurrent ? 'En vivo' : thermalReading ? 'Lectura anterior' : 'Sin datos';
   const timeline = [...telemetry.events, ...telemetry.activity].sort((a, b) => b.timestamp - a.timestamp).slice(0, 10);
 
@@ -77,7 +75,6 @@ export default function DashboardScreen() {
       <SelectedTarget targets={targets} selected={selected} current={current} onSelect={setSelectedSlot} />
       <TargetReadings reading={reading} current={current} now={now} />
       <ActivityLog events={timeline} />
-      <TechnicalDetails telemetry={telemetry} selected={selected} />
     </> : <ThermalField reading={thermalReading} current={thermalCurrent} label={thermalLabel} issue={thermalIssue} now={now} />}
   </Screen>;
 }
@@ -97,10 +94,6 @@ const styles = StyleSheet.create({
   heading: { gap: 20, paddingTop: 10 },
   topline: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' },
   eyebrow: { fontFamily: font.medium, fontSize: 9, letterSpacing: 1.4, color: palette.muted },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 6, borderWidth: 1, borderColor: palette.line, borderRadius: 6 },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#9A9A97' },
-  liveDot: { backgroundColor: '#111111' },
-  badgeText: { fontFamily: font.medium, fontSize: 8, letterSpacing: 1, color: palette.muted },
   title: { fontFamily: font.medium, color: palette.ink, fontSize: 44, lineHeight: 46, letterSpacing: -2.3 },
   tabs: { flexDirection: 'row', alignSelf: 'flex-end', gap: 4, padding: 4, paddingBottom: 0, borderWidth: 1, borderBottomWidth: 0, borderColor: palette.line, backgroundColor: palette.canvas, borderTopLeftRadius: 14, borderTopRightRadius: 14 },
   tab: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 46, paddingHorizontal: 13, borderTopLeftRadius: 10, borderTopRightRadius: 10 },

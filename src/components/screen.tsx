@@ -56,8 +56,6 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', gap: 9, alignItems: 'center' },
   symbol: { width: 34, height: 29, resizeMode: 'contain' },
   wordmark: { fontFamily: font.bold, fontSize: 25, letterSpacing: -1 },
-  mobileBadge: { borderWidth: 1, borderColor: palette.line, borderRadius: 6, paddingHorizontal: 9, paddingVertical: 6 },
-  mobileText: { color: palette.muted, fontFamily: font.medium, fontSize: 9, letterSpacing: 1.3 },
   scroll: { flex: 1 },
   content: { padding: 24, gap: 26 },
   navigation: { flexDirection: 'row', paddingHorizontal: 24, paddingVertical: 10, gap: 8, borderTopWidth: 1, borderColor: palette.line },
@@ -66,7 +64,4 @@ const styles = StyleSheet.create({
   navText: { fontFamily: font.medium, fontSize: 11, color: palette.muted },
   navTextActive: { color: palette.ink },
   pressed: { opacity: 0.65 },
-  footer: { flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', paddingVertical: 12 },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: palette.muted },
-  footerText: { fontFamily: font.medium, fontSize: 8, letterSpacing: 1.2, color: palette.muted },
 });

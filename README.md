@@ -1,64 +1,78 @@
-# Thalos Mobile
+# Thalos Web
 
-Aplicación móvil de Thalos con React Native, Expo y TypeScript. Comparte la identidad visual, el proyecto de Firebase y el formato de telemetría de [thalos-web](https://github.com/LeoDuffed/thalos-web).
+Centro de control web de **Thalos** para consultar la telemetría del robot en tiempo real. Incluye una página de inicio y un dashboard con radar, matriz térmica y estado de los sensores, con una interfaz adaptada a pantallas pequeñas.
 
-## Cómo funciona
+## Funcionalidades
 
-La ESP32 publica el flujo UART de la PCB en Firebase Realtime Database. La app inicia sesión anónima y escucha `telemetry/devices/robot-01/status`, `uart`, `sensors/amg8831` y los eventos de `telemetry/events`. Usa la misma base e identificador que la web. No escribe mediciones ni utiliza las credenciales del dispositivo.
+- Radar en vista espejo con hasta seis objetivos y detalle de posición, distancia, velocidad y ángulo.
+- Matriz térmica AMG8831 de 8 × 8 con escala automática de temperatura.
+- Distancias de los sensores VL izquierdo, central y derecho en centímetros.
+- Estado de conexión del robot, antigüedad de las lecturas y motivo de parada calculado a partir de los sensores.
+- Registro de eventos y actividad de la sesión.
 
-El Centro de control ofrece las mismas vistas y datos del dashboard web, adaptados al teléfono:
+La web lee Firebase Realtime Database mediante autenticación anónima. No envía órdenes al robot ni escribe mediciones. El motivo de parada es un indicador visual; no confirma que las ruedas se hayan detenido.
 
-- Pestañas **Radar** y **Matriz térmica**, alineadas a la derecha.
-- Radar en espejo con hasta seis objetivos fusionados y retención visual de 1,5 s ante pérdidas breves.
-- Resumen de objetivos, distancia más cercana, última lectura y motivo de parada.
-- Distancias de los VL izquierdo, central y derecho en **cm**; sin una lectura reciente muestran `sin deteccion`.
-- Selección y detalle de objetivos, tabla con origen LD1/LD2, coordenadas, distancia, velocidad y ángulo.
-- Registro de eventos y actividad de esta sesión; detalle técnico desplegable con firmware, WiFi y estadísticas UART.
-- Matriz AMG de 8 × 8 con solo colores y escala de frío a caliente, conservando la orientación del sensor de la web.
+## Tecnologías
 
-El motivo de parada muestra **Objeto** cuando lo detecta un VL y **Humano** cuando lo detecta un LD; el detalle conserva el sensor y la distancia. Aplica los mismos criterios visuales: centro VL a **10 cm o menos**, laterales a **5 cm o menos**, y LD a **2 m o menos** cuando ningún VL cumple su umbral. La prioridad es centro, izquierdo, derecho, LD. Este indicador se calcula con lecturas recientes; no modifica el control físico ni confirma por sí solo que las ruedas se hayan detenido.
+TypeScript, React 19, Expo SDK 58, Expo Router, React Native Web, Firebase y SVG. Expo se utiliza para ejecutar y compilar la página web; la plataforma habilitada es `web`.
 
-Cada sensor conserva su propia hora de captura. Las lecturas vencen a los 5 s y el reporte de la ESP a los 15 s. Los latidos no rejuvenecen los datos; los cambios de sesión descartan lecturas del arranque anterior. La matriz caducada se conserva como referencia con una etiqueta de lectura anterior. La app deja de mantener Firebase abierto al salir del panel o pasar a segundo plano y se suscribe de nuevo al regresar.
+## Ejecutar en local
 
-La portada conserva una ilustración del radar sin objetivos. La escala de 6 m y ±60° es una referencia; T1–T6 son ranuras por lectura y no identidades de personas. La resolución permanece sin dato cuando la PCB no la envía.
-
-## Configurar y ejecutar
-
-Requiere Node.js LTS 22.18 o posterior, para ejecutar también las pruebas de TypeScript.
+Requiere **Node.js 24 LTS** y npm.
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local
 ```
 
-Completa `.env.local` con la configuración pública de la misma aplicación web de Firebase que utiliza `thalos-web`. Los nombres `VITE_` cambian a `EXPO_PUBLIC_`. `EXPO_PUBLIC_TELEMETRY_DEVICE_ID` selecciona el robot y usa `robot-01` por defecto.
+Completa `.env.local` con la configuración pública de tu aplicación web de Firebase:
 
-El acceso Anónimo de Firebase Authentication debe estar habilitado. Las reglas existentes deben permitir que un usuario autenticado lea `telemetry`; solo la cuenta del dispositivo debe poder escribir las mediciones. No hace falta abrir las reglas ni copiar la contraseña de la ESP32.
+| Variable | Uso |
+| --- | --- |
+| `EXPO_PUBLIC_FIREBASE_API_KEY` | Clave pública de la aplicación Firebase. |
+| `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN` | Dominio de autenticación. |
+| `EXPO_PUBLIC_FIREBASE_DATABASE_URL` | URL HTTPS de Realtime Database. |
+| `EXPO_PUBLIC_FIREBASE_PROJECT_ID` | Identificador del proyecto. |
+| `EXPO_PUBLIC_FIREBASE_APP_ID` | Identificador de la aplicación web. |
+| `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` | Opcional: bucket del proyecto. |
+| `EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Opcional: identificador de mensajería. |
+| `EXPO_PUBLIC_TELEMETRY_DEVICE_ID` | Robot que se consulta; por defecto, `robot-01`. |
+
+En Firebase Authentication debe estar habilitado el proveedor **Anónimo**. Las reglas de Realtime Database deben permitir a ese usuario leer la telemetría correspondiente.
 
 ```bash
-npx expo start
+npm start
 ```
 
-Abre el QR con Expo Go. Si la red bloquea la conexión local, usa `npx expo start --tunnel`. En iPhone, la terminal y Expo Go deben iniciar sesión en la misma cuenta de Expo (`npx expo login`). Después de cambiar las variables, recarga completamente la app. Si el servidor estaba abierto antes de crear `.env.local`, reinícialo.
+Abre la dirección local indicada en la terminal. La portada está en `/` y el centro de control en `/dashboard`. Después de cambiar las variables de entorno, reinicia el servidor.
 
-No se crean datos de ejemplo ni se modifica la base de datos al abrir la app. Las muestras que usan las pruebas viven únicamente dentro de `tests/`.
+## Compilar y previsualizar
 
-## Archivos principales
+```bash
+npm run build
+npm run preview
+```
 
-- `src/lib/firebase-config.ts`: valida la configuración y el identificador del robot.
-- `src/lib/firebase.ts`: prepara Firebase y el acceso anónimo de lectura.
-- `src/lib/firebase-auth.native.ts`: conserva la sesión anónima en iPhone y Android.
-- `src/lib/firebase-auth.ts`: prepara la sesión al abrir la versión web.
-- `src/hooks/use-telemetry.ts`: escucha las lecturas, gestiona errores y pausa la conexión al salir del panel o mandar la app a segundo plano.
-- `src/lib/telemetry.ts`: valida las mediciones, calcula distancia y ángulo y distingue datos recientes de antiguos.
-- `src/app/dashboard.tsx`: presenta las mediciones y los estados del sistema.
-- `src/components/radar-field.tsx`: dibuja el campo y las detecciones en vista espejo.
-- `src/app/index.tsx`: pantalla de inicio.
-- `src/app/_layout.tsx`: navegación y tipografía Geist.
+La compilación genera el sitio estático en `dist/`, con un HTML por ruta. Puedes publicar esa carpeta en un alojamiento de sitios estáticos que resuelva `/dashboard` a `dashboard.html`. Las variables de entorno deben estar configuradas antes de compilar; para cambiarlas en producción, genera una nueva compilación. Consulta la [guía de publicación de Expo](https://docs.expo.dev/guides/publishing-websites/).
 
-La conexión usa Firebase JS SDK y funciona con Expo Go. No requiere agregar archivos nativos ni generar otro backend. Los validadores UART, VL, AMG y de persistencia se portaron desde la web. El codec base64 no depende de `atob`, `btoa` ni `Buffer` en el runtime nativo. Expo SDK 58 proporciona `TextDecoder` para reconstruir UTF-8 incluso cuando cruza varios bloques. No se inventan mediciones.
+## Estructura
 
-## Verificar
+```text
+assets/images/     Logotipo y favicon
+src/
+  app/             Rutas y navegación
+  components/      Componentes de la interfaz
+  constants/       Colores, tipografía y configuración del radar
+  hooks/           Suscripciones y estado de la telemetría
+  lib/             Firebase, validación y procesamiento de sensores
+tests/             Pruebas de los datos y sus validadores
+app.json           Configuración de Expo para web
+.env.example       Variables de entorno de referencia
+```
+
+La telemetría se consulta en `telemetry/devices/<deviceId>/status`, `uart`, `sensors/amg8831` y en `telemetry/events`. Las lecturas de sensores vencen a los 5 segundos y el estado de la ESP32 a los 15 segundos. La conexión se pausa al salir del dashboard o dejar la página en segundo plano.
+
+## Verificación
 
 ```bash
 npm run lint
@@ -66,10 +80,10 @@ npm run typecheck
 npm test
 ```
 
-Las pruebas cubren el contrato de la web: bloques base64, cortes UTF-8/CRLF, seis objetivos, cambios de sesión, persistencia, 64 píxeles AMG, distancias VL en cm y los límites exactos de parada. Incluyen también las lecturas legadas, fechas futuras, vista espejo y configuración. No contactan a Firebase.
+Las pruebas comprueban los formatos UART, base64, radar, temperaturas, distancias y motivos de parada sin conectarse a Firebase.
 
-## Configuración local
+## Configuración y licencia
 
-`.env.local` está excluido de Git y `.env.example` contiene únicamente campos vacíos. Las variables `EXPO_PUBLIC_` se incluyen en la app compilada; la configuración de Firebase identifica el proyecto y no sustituye las reglas de seguridad. No pongas contraseñas, tokens de la ESP32, cuentas de servicio ni llaves privadas en esas variables.
+`.env.local`, las dependencias y los archivos generados están excluidos de Git. Las variables `EXPO_PUBLIC_` se incluyen en el JavaScript del navegador: usa solo la configuración pública de Firebase y protege los datos con sus reglas de acceso. Las contraseñas del dispositivo y las cuentas de servicio no forman parte de esta configuración.
 
-Referencias: [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/), [codificación de texto](https://docs.expo.dev/versions/v58.0.0/sdk/expo/#encoding-apis), [SVG en Expo](https://docs.expo.dev/versions/v58.0.0/sdk/svg/), [Firebase en Expo](https://docs.expo.dev/guides/using-firebase/), [variables de entorno](https://docs.expo.dev/guides/environment-variables/) y [lectura en tiempo real](https://firebase.google.com/docs/database/web/read-and-write).
+Licencia [MIT](LICENSE).

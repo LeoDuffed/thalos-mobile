@@ -35,16 +35,12 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   hero: { gap: 18, paddingTop: 14 },
-  eyebrowRow: { flexDirection: 'row', gap: 7, alignItems: 'center' },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: palette.ink },
-  eyebrow: { fontFamily: font.medium, fontSize: 9, letterSpacing: 1.2, color: palette.muted },
   title: { fontFamily: font.medium, color: palette.ink, fontSize: 42, lineHeight: 44, letterSpacing: -2.2 },
   description: { fontFamily: font.regular, color: palette.muted, fontSize: 16, lineHeight: 24, maxWidth: 285 },
   action: { gap: 13 },
   button: { minHeight: 58, paddingHorizontal: 20, paddingVertical: 16, backgroundColor: palette.ink, borderRadius: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   buttonText: { color: 'white', fontFamily: font.medium, fontSize: 15, flexShrink: 1 },
   pressed: { opacity: 0.75, transform: [{ scale: 0.99 }] },
-  actionNote: { color: palette.muted, fontFamily: font.regular, fontSize: 10, textAlign: 'center' },
   overview: { borderTopWidth: 1, borderColor: palette.line, marginTop: 6, paddingTop: 26, gap: 23 },
   sectionLabel: { fontFamily: font.medium, fontSize: 9, letterSpacing: 1.6, color: palette.muted },
   feature: { flexDirection: 'row', gap: 15, alignItems: 'flex-start' },
