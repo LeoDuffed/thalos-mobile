@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { font } from '@/constants/design';
@@ -15,8 +15,8 @@ function arc(r: number) {
   return `M ${cx - dx} ${cy - r / 2} A ${r} ${r} 0 0 1 ${cx + dx} ${cy - r / 2}`;
 }
 
-export function RadarField({ compact = false, targets = [], current = false, hasReading = false, selectedSlot, deviceId = 'robot-01' }: {
-  compact?: boolean; targets?: RadarTarget[]; current?: boolean; hasReading?: boolean; selectedSlot?: number; deviceId?: string;
+export function RadarField({ compact = false, targets = [], current = false, hasReading = false, selectedSlot, deviceId = 'robot-01', onSelect }: {
+  compact?: boolean; targets?: RadarTarget[]; current?: boolean; hasReading?: boolean; selectedSlot?: number; deviceId?: string; onSelect?: (slot: number) => void;
 }) {
   const visible = current ? targets.filter(targetInView) : [];
   const outside = current ? targets.length - visible.length : 0;
@@ -26,10 +26,9 @@ export function RadarField({ compact = false, targets = [], current = false, has
     <View style={styles.card}>
       <View style={styles.heading}>
         <View style={styles.titleRow}><View style={styles.indicator} /><Text style={styles.eyebrow}>{compact ? 'RADAR' : 'CAMPO DE DETECCIÓN'}</Text></View>
-        <Text style={styles.reference}>{compact ? '01' : 'VISTA SUPERIOR'}</Text>
       </View>
       <View style={[styles.drawing, compact && styles.compactDrawing]} accessible accessibilityLabel={compact ? "Campo de referencia del radar, sin mediciones." : `Radar en vista espejo. ${stateLabel}. ${visible.length} objetivos en escala y ${outside} fuera de escala.`}>
-        <Svg width="100%" height="100%" viewBox="0 0 360 280" accessible={false}>
+        <Svg width="100%" height="100%" viewBox="0 0 360 280" accessible={Platform.OS === 'web' ? undefined : false} aria-hidden={true}>
           <Defs><ClipPath id={clip}><Path d={`M ${cx} ${cy} L ${cx - radius * Math.sin(Math.PI / 3)} ${cy - radius / 2} ${arc(radius).replace(/^M [^A]+/, '')} Z`} /></ClipPath></Defs>
           <G clipPath={`url(#${clip})`}>
             <Rect width={360} height={280} fill="#1C1C1C" />
@@ -48,7 +47,8 @@ export function RadarField({ compact = false, targets = [], current = false, has
             const color = targetColors[target.slot - 1];
             const selected = target.slot === selectedSlot;
             // solo dibujamos objetivos mientras la lectura siga vigente
-            return <G key={target.slot} opacity={current ? 1 : 0.45}>
+            return <G key={target.slot} onPress={() => onSelect?.(target.slot)} opacity={current ? 1 : 0.45}>
+              <Circle cx={x} cy={y} r={20} fill="transparent" />
               {selected && <Line x1={cx} y1={cy} x2={x} y2={y} stroke={color} strokeOpacity={0.5} strokeDasharray="3 4" />}
               <Circle cx={x} cy={y} r={selected ? 12 : 9} stroke={color} strokeOpacity={0.7} fill={color} fillOpacity={0.12} />
               <Circle cx={x} cy={y} r={3.5} fill={color} />

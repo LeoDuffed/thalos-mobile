@@ -4,11 +4,23 @@ Aplicación móvil de Thalos con React Native, Expo y TypeScript. Comparte la id
 
 ## Cómo funciona
 
-La ESP32 publica las lecturas del robot en Firebase Realtime Database. La app inicia una sesión anónima y escucha las actualizaciones de `telemetry/devices/robot-01/status` y `telemetry/devices/robot-01/sensors/ld2450`. No escribe mediciones ni usa la cuenta de la ESP32.
+La ESP32 publica el flujo UART de la PCB en Firebase Realtime Database. La app inicia sesión anónima y escucha `telemetry/devices/robot-01/status`, `uart`, `sensors/amg8831` y los eventos de `telemetry/events`. Usa la misma base e identificador que la web. No escribe mediciones ni utiliza las credenciales del dispositivo.
 
-El centro de control muestra el radar en espejo, los objetivos, sus coordenadas, distancia, velocidad, ángulo y resolución. Firebase, la ESP32 y el radar tienen indicadores independientes. Una lectura del radar vence a los 5 segundos y el estado de la ESP32 a los 15. Al caducar la lectura o perder la conexión, se ocultan los puntos, las tarjetas y las mediciones de los objetivos. Solo se conserva la hora y la antigüedad del último reporte como referencia; la muestra guardada en Firebase no se borra. La ausencia de datos se muestra con «—» y solo un reporte válido sin objetivos muestra cero.
+El Centro de control ofrece las mismas vistas y datos del dashboard web, adaptados al teléfono:
 
-La portada conserva una ilustración del campo del radar sin objetivos. La escala de 6 m y ±60° es una referencia, no una garantía de detección. T1–T3 son ranuras del radar y no identifican personas. Las detecciones fuera de esa escala permanecen en las tarjetas con sus coordenadas originales.
+- Pestañas **Radar** y **Matriz térmica**, alineadas a la derecha.
+- Radar en espejo con hasta seis objetivos fusionados y retención visual de 1,5 s ante pérdidas breves.
+- Resumen de objetivos, distancia más cercana, última lectura y motivo de parada.
+- Distancias de los VL izquierdo, central y derecho en **cm**; sin una lectura reciente muestran `sin deteccion`.
+- Selección y detalle de objetivos, tabla con origen LD1/LD2, coordenadas, distancia, velocidad y ángulo.
+- Registro de eventos y actividad de esta sesión; detalle técnico desplegable con firmware, WiFi y estadísticas UART.
+- Matriz AMG de 8 × 8 con solo colores y escala de frío a caliente, conservando la orientación del sensor de la web.
+
+El motivo de parada muestra **Objeto** cuando lo detecta un VL y **Humano** cuando lo detecta un LD; el detalle conserva el sensor y la distancia. Aplica los mismos criterios visuales: centro VL a **10 cm o menos**, laterales a **5 cm o menos**, y LD a **2 m o menos** cuando ningún VL cumple su umbral. La prioridad es centro, izquierdo, derecho, LD. Este indicador se calcula con lecturas recientes; no modifica el control físico ni confirma por sí solo que las ruedas se hayan detenido.
+
+Cada sensor conserva su propia hora de captura. Las lecturas vencen a los 5 s y el reporte de la ESP a los 15 s. Los latidos no rejuvenecen los datos; los cambios de sesión descartan lecturas del arranque anterior. La matriz caducada se conserva como referencia con una etiqueta de lectura anterior. La app deja de mantener Firebase abierto al salir del panel o pasar a segundo plano y se suscribe de nuevo al regresar.
+
+La portada conserva una ilustración del radar sin objetivos. La escala de 6 m y ±60° es una referencia; T1–T6 son ranuras por lectura y no identidades de personas. La resolución permanece sin dato cuando la PCB no la envía.
 
 ## Configurar y ejecutar
 
@@ -44,7 +56,7 @@ No se crean datos de ejemplo ni se modifica la base de datos al abrir la app. La
 - `src/app/index.tsx`: pantalla de inicio.
 - `src/app/_layout.tsx`: navegación y tipografía Geist.
 
-La conexión usa Firebase JS SDK y funciona con Expo Go. No requiere agregar archivos nativos ni generar otro backend. La integración del VL6180 y de otros sensores queda para una etapa posterior; no se inventan mediciones para ellos.
+La conexión usa Firebase JS SDK y funciona con Expo Go. No requiere agregar archivos nativos ni generar otro backend. Los validadores UART, VL, AMG y de persistencia se portaron desde la web. El codec base64 no depende de `atob`, `btoa` ni `Buffer` en el runtime nativo. Expo SDK 58 proporciona `TextDecoder` para reconstruir UTF-8 incluso cuando cruza varios bloques. No se inventan mediciones.
 
 ## Verificar
 
@@ -54,10 +66,10 @@ npm run typecheck
 npm test
 ```
 
-Las pruebas cubren lecturas vacías, datos malformados o simulados, tiempos de espera, fechas futuras, vista espejo y validación de configuración. No contactan a Firebase.
+Las pruebas cubren el contrato de la web: bloques base64, cortes UTF-8/CRLF, seis objetivos, cambios de sesión, persistencia, 64 píxeles AMG, distancias VL en cm y los límites exactos de parada. Incluyen también las lecturas legadas, fechas futuras, vista espejo y configuración. No contactan a Firebase.
 
 ## Configuración local
 
 `.env.local` está excluido de Git y `.env.example` contiene únicamente campos vacíos. Las variables `EXPO_PUBLIC_` se incluyen en la app compilada; la configuración de Firebase identifica el proyecto y no sustituye las reglas de seguridad. No pongas contraseñas, tokens de la ESP32, cuentas de servicio ni llaves privadas en esas variables.
 
-Referencias: [Firebase en Expo](https://docs.expo.dev/guides/using-firebase/), [variables de entorno](https://docs.expo.dev/guides/environment-variables/) y [lectura en tiempo real](https://firebase.google.com/docs/database/web/read-and-write).
+Referencias: [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/), [codificación de texto](https://docs.expo.dev/versions/v58.0.0/sdk/expo/#encoding-apis), [SVG en Expo](https://docs.expo.dev/versions/v58.0.0/sdk/svg/), [Firebase en Expo](https://docs.expo.dev/guides/using-firebase/), [variables de entorno](https://docs.expo.dev/guides/environment-variables/) y [lectura en tiempo real](https://firebase.google.com/docs/database/web/read-and-write).

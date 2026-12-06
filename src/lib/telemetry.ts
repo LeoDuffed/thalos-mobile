@@ -3,12 +3,14 @@ export type RadarTarget = {
   xMm: number;
   yMm: number;
   speedCms: number;
-  resolutionMm: number;
+  resolutionMm: number | null;
+  radarSource?: 1 | 2 | 3;
   distanceM: number;
   angleDeg: number;
 };
 
 export type RadarReading = {
+  source: "sensor" | "simulated" | "unknown";
   updatedAt: number | null;
   sequence: number | null;
   targets: RadarTarget[];
@@ -80,10 +82,10 @@ export function parseRadarReading(value: unknown): RadarReading | null {
   const sequence = numeric(data.sequence, 0, Number.MAX_SAFE_INTEGER, true);
   // una lectura sin objetivos es válida; una incompleta o simulada no se muestra como real
   const valid = data.model === 'HLK-LD2450' && data.source === 'sensor' && updatedAt !== null && sequence !== null && count !== null && count === targets.length && !malformed;
-  return { updatedAt, sequence, targets, valid, issue: valid ? null : 'La lectura está incompleta o no corresponde a datos reales del HLK-LD2450.' };
+  return { source: data.source === "sensor" || data.source === "simulated" ? data.source : "unknown", updatedAt, sequence, targets, valid, issue: valid ? null : 'La lectura está incompleta o no corresponde a datos reales del HLK-LD2450.' };
 }
 
-export function isRecent(time: number | null, now: number, timeout: number) {
+export function isRecent(time: number | null, now: number, timeout = SENSOR_TIMEOUT_MS) {
   return time !== null && time <= now + 2_000 && now - time <= timeout;
 }
 
@@ -116,4 +118,18 @@ export function ageLabel(time: number | null, now: number) {
   if (seconds < 3600) return `Hace ${Math.floor(seconds / 60)} min`;
   if (seconds < 86400) return `Hace ${Math.floor(seconds / 3600)} h`;
   return `Hace ${Math.floor(seconds / 86400)} d`;
+}
+
+export type TelemetryEvent = { id: string; timestamp: number; event: string; detail: string; source: "sensor" | "simulated" | "web" };
+
+export function parseEvents(value: unknown, deviceId: string): TelemetryEvent[] {
+  return Object.entries(object(value)).flatMap(([id, raw]) => {
+    const data = object(raw);
+    const time = timestamp(data.timestamp);
+    if (data.deviceId !== deviceId || time === null) return [];
+    return [{ id, timestamp: time,
+      event: typeof data.event === "string" ? data.event.slice(0, 200) : "Reporte recibido",
+      detail: typeof data.detail === "string" ? data.detail.slice(0, 200) : "",
+      source: data.source === "simulated" ? "simulated" as const : "sensor" as const }];
+  }).sort((a, b) => b.timestamp - a.timestamp).slice(0, 50);
 }
